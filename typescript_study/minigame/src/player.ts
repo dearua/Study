@@ -8,6 +8,8 @@ export const player: Player = {
   attack: 15,
   exp: 0,
   gold: 0,
+  weaponLevel: 0,
+  armorLevel: 0,
 };
 
 export function gainReward(player: Player, monster: Monster): void {

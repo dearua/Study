@@ -27,6 +27,15 @@ export const monsters: Monster[] = [
   },
 ];
 
-export function getRandomMonster(): Monster {
-  return { ...monsters[Math.floor(Math.random() * monsters.length)] };
+export function getRandomMonster(level: number): Monster {
+  const monster = { ...monsters[Math.floor(Math.random() * monsters.length)] };
+  const bonus = level - 1;
+
+  monster.maxHp += bonus * 15;
+  monster.attack += bonus * 5;
+  monster.expReward += bonus * 5;
+  monster.goldReward += bonus * 5;
+  monster.hp = monster.maxHp;
+
+  return monster;
 }

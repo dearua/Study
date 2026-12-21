@@ -6,6 +6,8 @@ export interface Player {
   attack: number;
   exp: number;
   gold: number;
+  weaponLevel: number;
+  armorLevel: number;
 }
 
 export interface Monster {

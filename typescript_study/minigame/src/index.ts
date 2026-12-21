@@ -2,7 +2,7 @@ import { createInterface } from "node:readline/promises";
 import { player, showPlayerStatus } from "./player.ts";
 import { getRandomMonster } from "./monster.ts";
 import { startBattle } from "./battle.ts";
-import { buyPotion } from "./shop.ts";
+import { buyPotion, upgradeWeapon } from "./shop.ts";
 
 const rl = createInterface({
   input: process.stdin,
@@ -17,7 +17,8 @@ while (isRunning) {
   console.log("1. 몬스터 사냥");
   console.log("2. 플레이어 상태 확인");
   console.log("3. 회복 물약 구매");
-  console.log("4. 게임 종료");
+  console.log("4. 무기 강화");
+  console.log("5. 게임 종료");
   console.log("==============================");
   console.log();
 
@@ -25,7 +26,7 @@ while (isRunning) {
 
   switch (answer) {
     case "1":
-      startBattle(player, getRandomMonster());
+      startBattle(player, getRandomMonster(player.level));
       break;
     case "2":
       showPlayerStatus(player);
@@ -34,6 +35,9 @@ while (isRunning) {
       buyPotion(player);
       break;
     case "4":
+      upgradeWeapon(player);
+      break;
+    case "5":
       isRunning = false;
       break;
     default:
