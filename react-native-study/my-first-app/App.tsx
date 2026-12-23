@@ -6,7 +6,19 @@ export default function App() {
   const [name, setName] = useState<string>("");
 
   function showname(name: string) {
+    if (name.trim() === "") {
+      alert("이름을 입력해주세요");
+      return;
+    }
     setName(name);
+  }
+
+  function handleLogin() {
+    if (name.trim() === "") {
+      alert("이름을 입력해주세요");
+      return;
+    }
+    setIsLogin(true);
   }
 
   return (
@@ -14,7 +26,7 @@ export default function App() {
       {isLogin ? (
         <MyPage onLogout={() => setIsLogin(false)} name={name} />
       ) : (
-        <Login onLogin={() => setIsLogin(true)} showName={showname} />
+        <Login onLogin={handleLogin} showName={showname} />
       )}
     </View>
   );
@@ -48,7 +60,12 @@ function Login({ onLogin, showName }: LoginProps) {
           <Text style={styles.buttonText}>저장</Text>
         </Pressable>
       </View>
-      <Pressable style={styles.button} onPress={onLogin}>
+      <Pressable
+        style={styles.button}
+        onPress={() => {
+          onLogin();
+        }}
+      >
         <Text style={styles.buttonText}>로그인</Text>
       </Pressable>
     </View>
