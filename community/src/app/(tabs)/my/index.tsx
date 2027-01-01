@@ -1,18 +1,26 @@
-import CustomButton from "@/components/CustomButton";
+import AuthRoute from "@/components/AuthRoute";
 import Profile from "@/components/Profile";
-import { router } from "expo-router";
+import { api } from "@/api/auth";
+import { useProfile } from "@/hooks/useAuth";
 import { StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function MyScreen() {
+  const { data: profile } = useProfile();
+
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <Profile nickname="게스트" caption="로그인하면 내 프로필을 확인할 수 있어요." />
-      <CustomButton label="로그인" onPress={() => router.push("/auth")} />
-    </SafeAreaView>
+    <AuthRoute>
+      <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
+        {profile && (
+          <Profile
+            nickname={profile.nickname}
+            imageUri={profile.imageUri ? new URL(profile.imageUri, api.defaults.baseURL).href : undefined}
+            caption="내 프로필"
+          />
+        )}
+      </SafeAreaView>
+    </AuthRoute>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 16, gap: 20 },
-});
+const styles = StyleSheet.create({ screen: { flex: 1, padding: 16 } });

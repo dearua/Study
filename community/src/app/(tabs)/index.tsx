@@ -1,3 +1,4 @@
+import { useProfile } from "@/hooks/useAuth";
 import CustomButton from "@/components/CustomButton";
 import { type FeedPost } from "@/components/FeedItem";
 import FeedList from "@/components/FeedList";
@@ -13,11 +14,14 @@ const posts: FeedPost[] = [
 ];
 
 export default function HomeScreen() {
+  const { data: profile } = useProfile();
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
       <View style={styles.header}>
         <Text style={styles.title}>피드</Text>
-        <CustomButton label="로그인" size="medium" variant="standard" onPress={() => router.push("/auth")} />
+        {!profile && (
+          <CustomButton label="로그인" size="medium" variant="standard" onPress={() => router.push("/auth")} />
+        )}
       </View>
       <FeedList posts={posts} />
     </SafeAreaView>
