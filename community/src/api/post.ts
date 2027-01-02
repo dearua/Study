@@ -21,10 +21,26 @@ export type Post = {
   likes: { userId: number }[];
   commentCount: number;
   viewCount: number;
-  comments?: PostComment[];
+  comments?: (PostComment & { replies: PostComment[] })[];
+  votes?: PostVote[];
+  hasVote: boolean;
+  voteCount: number;
 };
 
-type PostInput = Pick<Post, "title" | "description" | "imageUris">;
+export type PostVote = {
+  id: number;
+  title: string;
+  options: {
+    id: number;
+    content: string;
+    userVotes: { userId: number }[];
+  }[];
+};
+
+type PostInput = Pick<Post, "title" | "description" | "imageUris"> & {
+  voteTitle?: string;
+  voteOptions?: { content: string; displayPriority: number }[];
+};
 
 async function authConfig() {
   const token = await readToken();
@@ -58,10 +74,29 @@ export async function removePost(id: number) {
   await api.delete(`/posts/${id}`, await authConfig());
 }
 
-export async function addComment(postId: number, content: string) {
-  await api.post("/comments", { postId, content }, await authConfig());
+export async function addComment(postId: number, content: string, parentCommentId?: number) {
+  await api.post("/comments", { postId, content, parentCommentId }, await authConfig());
 }
 
 export async function removeComment(id: number) {
   await api.delete(`/comments/${id}`, await authConfig());
+}
+
+export async function uploadImages(body: FormData) {
+  const config = await authConfig();
+  const response = await fetch(new URL("/images", api.defaults.baseURL), {
+    method: "POST",
+    headers: config.headers,
+    body,
+  });
+  if (!response.ok) throw new Error("이미지를 올리지 못했어요.");
+  return (await response.json() as string[]).map((uri) => ({ uri }));
+}
+
+export async function voteOnPost(postId: number, optionId: number) {
+  await api.post(`/posts/${postId}/vote/${optionId}`, undefined, await authConfig());
+}
+
+export async function toggleLike(postId: number) {
+  await api.post(`/likes/${postId}`, undefined, await authConfig());
 }

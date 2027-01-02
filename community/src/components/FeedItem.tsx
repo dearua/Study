@@ -5,8 +5,12 @@ import dayjs from "dayjs";
 import "dayjs/locale/ko";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { type ReactNode } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Profile from "./Profile";
+import PostImages from "./PostImages";
+import { useProfile } from "@/hooks/useAuth";
+import { useLikePost } from "@/hooks/useLikePost";
+import { router } from "expo-router";
 
 dayjs.extend(relativeTime);
 
@@ -19,6 +23,11 @@ export default function FeedItem({ post, onPress, option }: {
   onPress?: () => void;
   option?: ReactNode;
 }) {
+  const { data: profile } = useProfile();
+  const { toggle, pending } = useLikePost(post.id);
+  const liked = post.likes.some((like) => like.userId === profile?.id);
+  const urls = post.imageUris.flatMap((image) => imageUrl(image.uri) ?? []);
+
   const stats = [
     { icon: "thumb-up", label: "좋아요", count: post.likes.length },
     { icon: "comment", label: "댓글", count: post.commentCount },
@@ -29,9 +38,7 @@ export default function FeedItem({ post, onPress, option }: {
     <>
       <Text style={styles.title}>{post.title}</Text>
       <Text numberOfLines={onPress ? 3 : undefined} style={styles.description}>{post.description}</Text>
-      {post.imageUris.map((image) => (
-        <Image key={image.id ?? image.uri} source={{ uri: imageUrl(image.uri) }} style={styles.image} />
-      ))}
+      {onPress && post.hasVote && <Text style={styles.vote}>투표 · {post.voteCount}명 참여</Text>}
     </>
   );
 
@@ -45,14 +52,24 @@ export default function FeedItem({ post, onPress, option }: {
           {option}
         </View>
         {onPress ? <Pressable accessibilityRole="button" onPress={onPress}>{body}</Pressable> : body}
+        {urls.length > 0 && <PostImages urls={urls} />}
       </View>
       <View style={styles.stats}>
-        {stats.map(({ icon, label, count }) => (
-          <View key={icon} style={styles.stat} accessible accessibilityLabel={`${label} ${count}`}>
-            <MaterialIcons name={icon} size={16} color={colors.GRAY_700} />
-            <Text style={styles.statText}>{count || label}</Text>
-          </View>
-        ))}
+        {stats.map(({ icon, label, count }) => {
+          const content = (
+            <>
+              <MaterialIcons name={icon} size={16} color={icon === "thumb-up" && liked ? colors.ORANGE_600 : colors.GRAY_700} />
+              <Text style={styles.statText}>{count || label}</Text>
+            </>
+          );
+          return icon === "thumb-up" ? (
+            <Pressable key={icon} style={styles.stat} accessibilityRole="button" accessibilityLabel={`좋아요 ${count}`}
+              accessibilityState={{ selected: liked, disabled: pending }} disabled={pending}
+              onPress={() => profile ? toggle(profile.id) : router.push("/auth")}>
+              {content}
+            </Pressable>
+          ) : <View key={icon} style={styles.stat} accessible accessibilityLabel={`${label} ${count}`}>{content}</View>;
+        })}
       </View>
     </View>
   );
@@ -65,7 +82,7 @@ const styles = StyleSheet.create({
   profile: { flex: 1 },
   title: { color: colors.BLACK, fontWeight: "600", fontSize: 18, marginBottom: 6 },
   description: { color: colors.GRAY_700, fontSize: 16, lineHeight: 23 },
-  image: { width: "100%", height: 180, borderRadius: 8, marginTop: 8 },
+  vote: { color: colors.ORANGE_600, marginTop: 8 },
   stats: { flexDirection: "row", borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.GRAY_300 },
   stat: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingVertical: 14 },
   statText: { color: colors.GRAY_700, fontSize: 14 },
